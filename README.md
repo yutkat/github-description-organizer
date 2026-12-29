@@ -42,8 +42,16 @@ the repository hosting the workflow as well as the target repositories.
 Failed or incomplete runs and weekly plan issues are opened without an
 assignee. After each run, the `assign-issues.yml` workflow assigns every
 unassigned open issue to the repository owner (or the user in the
-`ISSUE_ASSIGNEE` Actions variable) so they trigger notifications. It is not
-part of the `gh aw add` package; copy it manually into installed repositories.
+`ISSUE_ASSIGNEE` Actions variable) so they trigger notifications.
+
+After each scheduled run, a separate job in `assign-issues.yml` uses the
+built-in `GITHUB_TOKEN` with `actions: write` to re-enable the weekly workflow
+if it is still active. This helps prevent GitHub from disabling the schedule
+after 60 days of inactivity in public repositories. If the schedule is
+already disabled, enable it once in the Actions tab.
+
+`assign-issues.yml` is not part of the `gh aw add` package. Copy it manually
+into installed repositories to enable both jobs.
 
 ## Behavior
 

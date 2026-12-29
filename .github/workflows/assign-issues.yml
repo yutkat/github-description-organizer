@@ -7,13 +7,30 @@ on:
     types:
       - completed
 
-permissions:
-  issues: write
-
 jobs:
+  keepalive:
+    name: Keep the weekly schedule active
+    if: github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Refresh the schedule unless the workflow was disabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+        run: |
+          workflow="repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW_ID"
+          state=$(gh api "$workflow" --jq .state)
+          if [ "$state" = active ]; then
+            gh api --method PUT "$workflow/enable"
+          fi
+
   assign:
     name: Assign open issues
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
     steps:
       # The workflow opens failure and weekly plan issues with GITHUB_TOKEN,
       # which neither assigns anyone nor triggers `issues` events, so assign
